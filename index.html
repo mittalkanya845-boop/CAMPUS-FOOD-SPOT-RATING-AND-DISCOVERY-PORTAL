@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CU-Rate | Campus Food Spot Ratings</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8f9fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, #800000 0%, #a00000 100%);
+            color: white;
+            padding: 60px 0;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            opacity: 0.9;
+        }
+
+        .search-container {
+            max-width: 500px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 15px 50px 15px 20px;
+            font-size: 1rem;
+            border: none;
+            border-radius: 25px;
+            outline: none;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .search-btn {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #FFD700;
+            color: #800000;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .suggestions-toolbar {
+            margin-top: 0;
+            margin-bottom: 6px;
+            padding: 22px;
+            border-radius: 14px;
+            background: linear-gradient(115deg, #ffffff 0%, #fef7e8 100%);
+            border: 1px solid #f0dddd;
+            box-shadow: 0 12px 28px rgba(128, 0, 0, 0.09);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .section-window {
+            margin-top: 26px;
+            padding: 24px;
+            border-radius: 16px;
+            background: #fff;
+            border: 1px solid #f0e7e7;
+            box-shadow: 0 10px 24px rgba(65, 20, 20, 0.08);
+        }
+
+        .section-window.suggestions-window {
+            background: linear-gradient(180deg, #fffefe 0%, #fffaf0 100%);
+        }
+
+        .section-header {
+            margin-bottom: 4px;
+        }
+
+        .suggestions-label {
+            color: #800000;
+            font-size: 0.86rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .suggestions-title {
+            color: #211111;
+            font-size: 1.55rem;
+            margin-bottom: 2px;
+        }
+
+        .suggestions-subtitle {
+            color: #6b5a5a;
+            font-size: 0.94rem;
+        }
+
+        .filter-control {
+            min-width: 230px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 6px;
+        }
+
+        .filter-control label {
+            color: #5a3030;
+            font-size: 0.88rem;
+            font-weight: 600;
+        }
+
+        .filter-select {
+            width: 100%;
+            border: 1px solid #d9b9b9;
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-family: inherit;
+            font-weight: 500;
+            color: #321414;
+            background: #fff;
+            outline: none;
+        }
+
+        /* Spots Grid */
+        .spots-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            padding: 28px 0 0;
+        }
+
+        .empty-state {
+            color: #7a7070;
+            background: #faf6f6;
+            border: 1px dashed #e4d7d7;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .spot-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            padding: 30px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .spot-card.expandable {
+            cursor: pointer;
+        }
+
+        .spot-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 35px rgba(0,0,0,0.15);
+        }
+
+        .card-preview {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .card-top {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .profile-avatar {
+            width: 56px;
+            height: 56px;
+            border-radius: 14px;
+            object-fit: cover;
+            border: 2px solid #f4dcdc;
+            box-shadow: 0 6px 16px rgba(128, 0, 0, 0.14);
+            flex-shrink: 0;
+            background: #f5f5f5;
+        }
+
+        .modal-profile-avatar {
+            width: 84px;
+            height: 84px;
+            border-radius: 16px;
+            object-fit: cover;
+            border: 2px solid #f0d1d1;
+            box-shadow: 0 10px 24px rgba(128, 0, 0, 0.16);
+            background: #f5f5f5;
+            flex-shrink: 0;
+        }
+
+        .details-top {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            margin-bottom: 10px;
+        }
+
+        .details-modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(25, 12, 12, 0.48);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            z-index: 1200;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.24s ease;
+        }
+
+        .details-modal-overlay.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .details-modal {
+            width: min(760px, 100%);
+            max-height: 86vh;
+            overflow-y: auto;
+            background: #fff;
+            border-radius: 16px;
+            border: 1px solid #f0dfdf;
+            box-shadow: 0 22px 48px rgba(25, 12, 12, 0.28);
+            padding: 24px;
+            transform: translateY(24px) scale(0.97);
+            opacity: 0;
+            transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.22s ease;
+        }
+
+        .details-modal-overlay.open .details-modal {
+            transform: translateY(0) scale(1);
+            opacity: 1;
+        }
+
+        .details-modal-header {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 8px;
+        }
+
+        .close-details-btn {
+            width: 30px;
+            height: 30px;
+            border: none;
+            border-radius: 999px;
+            background: #f7e4e4;
+            color: #7a1515;
+            font-size: 1.1rem;
+            font-weight: 700;
+            line-height: 1;
+            cursor: pointer;
+        }
+
+        .close-details-btn:hover {
+            background: #f2d3d3;
+        }
+
+        .suggestion-card {
+            padding: 22px;
+        }
+
+        .suggestion-card .spot-name {
+            font-size: 1.3rem;
+            margin-bottom: 8px;
+        }
+
+        .suggestion-card .rating-display {
+            margin-bottom: 10px;
+        }
+
+        .suggestion-card .spot-tags {
+            margin-bottom: 0;
+        }
+
+        .spot-name {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #800000;
+        }
+
+        .spot-category {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .spot-location {
+            color: #5d5d5d;
+            font-size: 0.92rem;
+            margin-bottom: 12px;
+        }
+
+        .spot-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .spot-tag {
+            border-radius: 999px;
+            padding: 5px 10px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #7a1515;
+            background: #fff1df;
+            border: 1px solid #f1dcc2;
+        }
+
+        .rating-display {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .stars {
+            color: #FFD700;
+            font-size: 1.5rem;
+            margin-right: 10px;
+        }
+
+        .avg-rating {
+            font-weight: 500;
+            color: #333;
+        }
+
+        .review-count {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 12px;
+        }
+
+        .first-review-cta {
+            background: #fff4d2;
+            color: #6b4a00;
+            border: 1px solid #f2d58d;
+            border-radius: 8px;
+            padding: 10px 12px;
+            margin-bottom: 14px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .demo-reviews {
+            background: #f9f6f6;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 16px;
+            text-align: left;
+        }
+
+        .review-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .review-gallery img {
+            width: 100%;
+            height: 95px;
+            border-radius: 10px;
+            object-fit: cover;
+            border: 1px solid #ecd9d9;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.08);
+            background: #f5f5f5;
+            cursor: zoom-in;
+        }
+
+        .image-lightbox-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(12, 6, 6, 0.78);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 1350;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.22s ease;
+        }
+
+        .image-lightbox-overlay.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .image-lightbox-content {
+            max-width: min(1100px, 94vw);
+            max-height: 90vh;
+            width: auto;
+            height: auto;
+            border-radius: 12px;
+            box-shadow: 0 16px 40px rgba(0,0,0,0.4);
+            transform: scale(0.96);
+            transition: transform 0.25s ease;
+            background: #1f1f1f;
+        }
+
+        .image-lightbox-overlay.open .image-lightbox-content {
+            transform: scale(1);
+        }
+
+        .demo-review {
+            padding: 8px 0;
+            border-bottom: 1px solid #ececec;
+        }
+
+        .demo-review:last-child {
+            border-bottom: none;
+        }
+
+        .demo-review-rating {
+            color: #800000;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .demo-review-comment {
+            color: #444;
+            font-size: 0.92rem;
+        }
+
+        .no-reviews {
+            color: #777;
+            font-size: 0.9rem;
+        }
+
+        .review-form {
+            margin-top: 20px;
+        }
+
+        .rating-input {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 15px;
+        }
+
+        .star-rating {
+            display: flex;
+            cursor: pointer;
+        }
+
+        .star-rating span {
+            font-size: 2rem;
+            color: #ddd;
+            transition: color 0.2s;
+        }
+
+        .star-rating span.active {
+            color: #FFD700;
+        }
+
+        .review-input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-family: inherit;
+            resize: vertical;
+        }
+
+        .submit-btn {
+            background: #800000;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background 0.3s ease;
+            width: 100%;
+        }
+
+        .submit-btn:hover {
+            background: #a00000;
+        }
+
+        .submit-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2rem;
+            }
+
+            .hero p {
+                font-size: 1rem;
+            }
+
+            .section-window {
+                padding: 18px;
+            }
+
+            .suggestions-toolbar {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .filter-control {
+                width: 100%;
+            }
+
+            .spots-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+                padding: 30px 0;
+            }
+
+            .spot-card {
+                padding: 20px;
+            }
+
+            .details-modal-overlay {
+                padding: 12px;
+            }
+
+            .details-modal {
+                padding: 18px;
+                max-height: 90vh;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="hero">
+        <div class="container">
+            <h1>CU-Rate</h1>
+            <p>Rate and review the best food spots inside campus</p>
+            <div class="search-container">
+                <input type="text" class="search-input" placeholder="Search by name, category, or location..." id="searchInput">
+                <button class="search-btn" onclick="searchSpots()">Search</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="section-window">
+            <div class="section-header">
+                <p class="suggestions-label">All Listed Spots</p>
+                <h2 class="suggestions-title">Campus Food Directory</h2>
+                <p class="suggestions-subtitle" id="allSpotsSubtitle">Showing all listed campus food spots.</p>
+            </div>
+            <div class="spots-grid" id="allSpotsGrid">
+                <!-- All listed spots will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="section-window suggestions-window">
+            <div class="suggestions-toolbar">
+                <div>
+                    <p class="suggestions-label">Smart Suggestions</p>
+                    <h2 class="suggestions-title">Top Campus Picks</h2>
+                    <p class="suggestions-subtitle" id="suggestionsSubtitle">Sorted by highest rating using Quick Sort.</p>
+                </div>
+                <div class="filter-control">
+                    <label for="filterBy">Filter By</label>
+                    <select id="filterBy" class="filter-select">
+                        <option value="highest" selected>Highest Rating</option>
+                        <option value="nearest">Nearest</option>
+                        <option value="veg">Veg</option>
+                        <option value="non-veg">Non-Veg</option>
+                    </select>
+                </div>
+            </div>
+            <div class="spots-grid" id="suggestionsGrid">
+                <!-- Suggested spots will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <div class="details-modal-overlay" id="detailsModalOverlay" aria-hidden="true">
+        <div class="details-modal" id="detailsModal" role="dialog" aria-modal="true" aria-label="Spot details popup">
+            <div id="detailsModalContent"></div>
+        </div>
+    </div>
+
+    <div class="image-lightbox-overlay" id="imageLightboxOverlay" aria-hidden="true">
+        <img class="image-lightbox-content" id="imageLightboxContent" alt="Expanded review photo">
+    </div>
+
+    <script>
+        let allSpots = [];
+        let isOfflineDemoMode = false;
+        const SUGGESTION_LIMIT = 3;
+        let hasModalListeners = false;
+        let hasImageLightboxListeners = false;
+        const IMAGE_BASE_PATH = 'assets/spot-photos/';
+        const fallbackSpots = [
+            {
+                _id: '1',
+                name: 'Burger Roarz',
+                category: 'Restaurant',
+                location: 'D6, Star Building',
+                distance: 0.2,
+                foodType: 'Non-Veg',
+                avgRating: 5,
+                ratingCount: 2,
+                reviewCount: 2,
+                demoReviews: [
+                    { rating: 5, comment: 'Best burgers in the campus! Very juicy.' },
+                    { rating: 5, comment: 'Value for money and great taste.' }
+                ]
+            },
+            {
+                _id: '2',
+                name: "Major Chang's",
+                category: 'Restaurant',
+                location: 'C1, Food Republic (FR)',
+                distance: 0.5,
+                foodType: 'Non-Veg',
+                avgRating: 2,
+                ratingCount: 2,
+                reviewCount: 2,
+                demoReviews: [
+                    { rating: 2, comment: 'Service is very slow, waited for 20 mins.' },
+                    { rating: 2, comment: 'Food was cold when served.' }
+                ]
+            },
+            {
+                _id: '3',
+                name: 'Sip Sip Spot',
+                category: 'Cafe',
+                location: 'C1, Food Republic (FR)',
+                distance: 0.3,
+                foodType: 'Veg',
+                avgRating: 4,
+                ratingCount: 2,
+                reviewCount: 2,
+                demoReviews: [
+                    { rating: 4, comment: 'Amazing cold coffee! Perfect for summer.' },
+                    { rating: 4, comment: 'Nice place to sit and chill with friends.' }
+                ]
+            },
+            {
+                _id: '4',
+                name: 'HR CAFE',
+                category: 'Cafe',
+                location: 'Block D1',
+                distance: 0.4,
+                foodType: 'Veg',
+                avgRating: 4.3,
+                ratingCount: 2,
+                reviewCount: 2,
+                demoReviews: [
+                    { rating: 5, comment: 'Great ambiance and quick service.' },
+                    { rating: 4, comment: 'The sandwiches are a must-try here.' }
+                ]
+            },
+            {
+                _id: '5',
+                name: 'Lapinoz Pizza',
+                category: 'Restaurant',
+                location: 'D6, Star Building',
+                distance: 0.6,
+                foodType: 'Non-Veg',
+                avgRating: 2.3,
+                ratingCount: 2,
+                reviewCount: 2,
+                demoReviews: [
+                    { rating: 3, comment: 'Average taste, cheese quality could be better.' },
+                    { rating: 2, comment: 'Delivery took too long even for campus.' }
+                ]
+            },
+            {
+                _id: '6',
+                name: 'Cheesy Munch',
+                category: 'Restaurant',
+                location: 'D6, Star Building',
+                distance: 0.45,
+                foodType: 'Veg',
+                avgRating: 4,
+                ratingCount: 2,
+                reviewCount: 2,
+                demoReviews: [
+                    { rating: 4, comment: 'Loads of cheese! Loved the garlic bread.' },
+                    { rating: 4, comment: 'Clean place and friendly staff.' }
+                ]
+            },
+            {
+                _id: '7',
+                name: 'Adesh Campus Urban Cafe',
+                category: 'Cafe',
+                location: 'Near Adesh Campus',
+                distance: 0.8,
+                foodType: 'Veg',
+                avgRating: 0,
+                ratingCount: 0,
+                reviewCount: 0,
+                demoReviews: []
+            }
+        ];
+        const spotMediaByName = {
+            'Burger Roarz': {
+                profile: 'hamburger-8026582_1280.webp',
+                gallery: ['thali.jpg', 'Food-Places-in-India.webp', 'veg-kathi-roll-recipe22.webp']
+            },
+            "Major Chang's": {
+                profile: 'chicken-fried-momos-garnished-black-260nw-2308145803.webp',
+                gallery: [
+                    'curry-lucknow-49-restaurant-indian-restaurants-conde-nast-traveller-24april19-pr.webp',
+                    'Story-Trails-Street-Food-Tour-Chennai-India-Travelling-Foodie-1.webp',
+                    '7da4f273b252979419dc5eaaefa26440.webp'
+                ]
+            },
+            'Sip Sip Spot': {
+                profile: 'preetika-verma20181019191918819.webp',
+                gallery: [
+                    'Story-Trails-Street-Food-Tour-Chennai-India-Travelling-Foodie-3.webp',
+                    'veg-kathi-roll-recipe38.webp',
+                    'Veg-spring-rolls-6-150x150.webp'
+                ]
+            },
+            'HR CAFE': {
+                profile: 'Vegetable-grilled-sandwich-360x360.webp',
+                gallery: ['thali.jpg', 'Food-Places-in-India.webp', 'veg-kathi-roll-recipe22.webp']
+            },
+            'Lapinoz Pizza': {
+                profile: 'IMG_6162-767x1024.webp',
+                gallery: [
+                    'curry-lucknow-49-restaurant-indian-restaurants-conde-nast-traveller-24april19-pr.webp',
+                    'Story-Trails-Street-Food-Tour-Chennai-India-Travelling-Foodie-1.webp',
+                    'spring-roll-7996749.webp'
+                ]
+            },
+            'Cheesy Munch': {
+                profile: 'spring-roll-7996749.webp',
+                gallery: ['veg-kathi-roll-recipe22.webp', 'Veg-spring-rolls-6-150x150.webp', 'thali.jpg']
+            },
+            'Adesh Campus Urban Cafe': {
+                profile: '960px-Choleindia.webp',
+                gallery: []
+            }
+        };
+
+        function buildImagePath(fileName) {
+            if (!fileName) {
+                return '';
+            }
+
+            return `${IMAGE_BASE_PATH}${encodeURIComponent(fileName)}`;
+        }
+
+        function getSpotMedia(spotName) {
+            const media = spotMediaByName[spotName] || {
+                profile: 'Food-Places-in-India.webp',
+                gallery: ['thali.jpg', 'veg-kathi-roll-recipe22.webp']
+            };
+
+            return {
+                profileImage: buildImagePath(media.profile),
+                galleryImages: (media.gallery || []).map(buildImagePath)
+            };
+        }
+
+        // Manual Quick Sort (DAA) for numeric fields. Average complexity: O(n log n)
+        function quickSortNumeric(items, key, direction = 'desc') {
+            if (items.length <= 1) {
+                return items.slice();
+            }
+
+            const pivotIndex = Math.floor(items.length / 2);
+            const pivotValue = Number(items[pivotIndex][key]) || 0;
+            const left = [];
+            const equal = [];
+            const right = [];
+
+            items.forEach((item) => {
+                const value = Number(item[key]) || 0;
+                if (value === pivotValue) {
+                    equal.push(item);
+                    return;
+                }
+
+                const goesLeft = direction === 'asc' ? value < pivotValue : value > pivotValue;
+                if (goesLeft) {
+                    left.push(item);
+                } else {
+                    right.push(item);
+                }
+            });
+
+            return [
+                ...quickSortNumeric(left, key, direction),
+                ...equal,
+                ...quickSortNumeric(right, key, direction)
+            ];
+        }
+
+        function formatDistance(distance) {
+            const numericDistance = Number(distance);
+            if (!Number.isFinite(numericDistance)) {
+                return 'Distance not available';
+            }
+
+            return `${numericDistance.toFixed(2)} km away`;
+        }
+
+        function normalizeSpot(spot) {
+            const media = getSpotMedia(spot.name);
+
+            return {
+                ...spot,
+                avgRating: Number(spot.avgRating) || 0,
+                distance: Number(spot.distance),
+                foodType: spot.foodType || 'Veg',
+                profileImage: media.profileImage,
+                galleryImages: media.galleryImages
+            };
+        }
+
+        function buildSuggestionSummary(filterBy, shownCount, totalCount, query, usedFallbackSuggestions) {
+            const baseSummary = {
+                highest: 'Sorted by highest rating using Quick Sort.',
+                nearest: 'Sorted by nearest distance using Quick Sort.',
+                veg: 'Veg-only suggestions sorted by highest rating.',
+                'non-veg': 'Non-Veg-only suggestions sorted by highest rating.'
+            };
+
+            let summary = baseSummary[filterBy] || baseSummary.highest;
+            if (query && usedFallbackSuggestions) {
+                summary += ` No exact matches for "${query}", so showing top available picks.`;
+            } else if (query) {
+                summary += ` Showing top ${shownCount} of ${totalCount} match${totalCount === 1 ? '' : 'es'} for "${query}".`;
+            } else {
+                summary += ` Showing top ${shownCount} suggestion${shownCount === 1 ? '' : 's'}.`;
+            }
+
+            if (isOfflineDemoMode) {
+                summary += ' Demo mode is active because the API is unavailable.';
+            }
+
+            return summary;
+        }
+
+        function getSuggestedSpots(filterBy) {
+            let spots = [...allSpots];
+
+            if (filterBy === 'veg') {
+                spots = spots.filter((spot) => String(spot.foodType).toLowerCase() === 'veg');
+                return quickSortNumeric(spots, 'avgRating', 'desc');
+            }
+
+            if (filterBy === 'non-veg') {
+                spots = spots.filter((spot) => String(spot.foodType).toLowerCase() === 'non-veg');
+                return quickSortNumeric(spots, 'avgRating', 'desc');
+            }
+
+            if (filterBy === 'nearest') {
+                return quickSortNumeric(spots, 'distance', 'asc');
+            }
+
+            return quickSortNumeric(spots, 'avgRating', 'desc');
+        }
+
+        function getSearchFilteredSpots(spots, query) {
+            if (!query) {
+                return spots;
+            }
+
+            return spots.filter((spot) =>
+                String(spot.name || '').toLowerCase().includes(query) ||
+                String(spot.category || '').toLowerCase().includes(query) ||
+                String(spot.location || '').toLowerCase().includes(query) ||
+                String(spot.foodType || '').toLowerCase().includes(query)
+            );
+        }
+
+        function applySmartSuggestions() {
+            const filterBy = document.getElementById('filterBy').value;
+            const query = document.getElementById('searchInput').value.trim().toLowerCase();
+
+            const suggestedSpots = getSuggestedSpots(filterBy);
+            const filteredSuggestions = getSearchFilteredSpots(suggestedSpots, query);
+            const usedFallbackSuggestions = Boolean(query) && filteredSuggestions.length === 0;
+            const suggestionsSource = usedFallbackSuggestions ? suggestedSpots : filteredSuggestions;
+            const limitedSuggestions = suggestionsSource.slice(0, SUGGESTION_LIMIT);
+
+            document.getElementById('suggestionsSubtitle').textContent =
+                buildSuggestionSummary(
+                    filterBy,
+                    limitedSuggestions.length,
+                    filteredSuggestions.length,
+                    query,
+                    usedFallbackSuggestions
+                );
+
+            displaySpots(limitedSuggestions, 'suggestionsGrid');
+        }
+
+        function renderAllListedSpots() {
+            const query = document.getElementById('searchInput').value.trim().toLowerCase();
+            const listedSpots = getSearchFilteredSpots([...allSpots], query);
+            const subtitle = !query
+                ? `Showing all ${allSpots.length} listed campus food spots${isOfflineDemoMode ? ' (demo mode).' : '.'}`
+                : `Showing ${listedSpots.length} match${listedSpots.length === 1 ? '' : 'es'} for "${query}".`;
+
+            document.getElementById('allSpotsSubtitle').textContent = subtitle;
+            displaySpots(listedSpots, 'allSpotsGrid');
+        }
+
+        // Load spots from API
+        async function loadSpots() {
+            try {
+                const response = await fetch('http://localhost:3000/api/spots');
+                if (!response.ok) {
+                    throw new Error(`API request failed with status ${response.status}`);
+                }
+                const spots = await response.json();
+                if (!Array.isArray(spots) || spots.length === 0) {
+                    throw new Error('Received empty spots list from API');
+                }
+
+                isOfflineDemoMode = false;
+                allSpots = spots.map(normalizeSpot);
+                setupModalEvents();
+                setupImageLightboxEvents();
+                renderAllListedSpots();
+                applySmartSuggestions();
+            } catch (error) {
+                console.error('Error loading spots:', error);
+                isOfflineDemoMode = true;
+                allSpots = fallbackSpots.map(normalizeSpot);
+                setupModalEvents();
+                setupImageLightboxEvents();
+                renderAllListedSpots();
+                applySmartSuggestions();
+            }
+        }
+
+        function renderAllSpotCard(spot) {
+            return `
+                <div class="spot-card expandable" data-spot-id="${spot._id}" role="button" tabindex="0" aria-label="Open ${escapeHtml(spot.name || 'spot')} details">
+                    <div class="card-preview">
+                        <div class="card-top">
+                            <img class="profile-avatar" src="${escapeAttr(spot.profileImage)}" alt="${escapeAttr(spot.name || 'Spot')} profile photo">
+                            <div class="spot-name">${escapeHtml(spot.name || 'Unknown Spot')}</div>
+                        </div>
+                        <div class="rating-display">
+                            <div class="stars">${generateStars(spot.avgRating)}</div>
+                            <div class="avg-rating">${spot.avgRating > 0 ? Number(spot.avgRating).toFixed(1) + '/5' : 'No ratings yet'}</div>
+                        </div>
+                        <div class="spot-tags">
+                            <span class="spot-tag">${escapeHtml(spot.foodType || 'Unknown')}</span>
+                            <span class="spot-tag">${escapeHtml(formatDistance(spot.distance))}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderSuggestionCard(spot) {
+            return `
+                <div class="spot-card suggestion-card">
+                    <div class="card-top">
+                        <img class="profile-avatar" src="${escapeAttr(spot.profileImage)}" alt="${escapeAttr(spot.name || 'Spot')} profile photo">
+                        <div class="spot-name">${escapeHtml(spot.name || 'Unknown Spot')}</div>
+                    </div>
+                    <div class="rating-display">
+                        <div class="stars">${generateStars(spot.avgRating)}</div>
+                        <div class="avg-rating">${spot.avgRating > 0 ? Number(spot.avgRating).toFixed(1) + '/5' : 'No ratings yet'}</div>
+                    </div>
+                    <div class="spot-tags">
+                        <span class="spot-tag">${escapeHtml(spot.foodType || 'Unknown')}</span>
+                        <span class="spot-tag">${escapeHtml(formatDistance(spot.distance))}</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderDetailsModalContent(spot) {
+            return `
+                <div class="details-modal-header">
+                    <button type="button" class="close-details-btn" aria-label="Close details" onclick="closeDetailsModal()">×</button>
+                </div>
+                <div class="details-top">
+                    <img class="modal-profile-avatar" src="${escapeAttr(spot.profileImage)}" alt="${escapeAttr(spot.name || 'Spot')} profile photo">
+                    <div>
+                        <div class="spot-name">${escapeHtml(spot.name || 'Unknown Spot')}</div>
+                        <div class="spot-category">${escapeHtml(spot.category || 'Unknown Category')}</div>
+                        <div class="spot-location">${escapeHtml(spot.location || 'Location not available')}</div>
+                    </div>
+                </div>
+                <div class="spot-tags">
+                    <span class="spot-tag">${escapeHtml(spot.foodType || 'Unknown')}</span>
+                    <span class="spot-tag">${escapeHtml(formatDistance(spot.distance))}</span>
+                </div>
+                <div class="rating-display">
+                    <div class="stars">${generateStars(spot.avgRating)}</div>
+                    <div class="avg-rating">${spot.avgRating > 0 ? Number(spot.avgRating).toFixed(1) + '/5' : 'No ratings yet'}</div>
+                </div>
+                <div class="review-count">${spot.reviewCount || 0} ${spot.reviewCount === 1 ? 'review' : 'reviews'}</div>
+                <div class="demo-reviews">${renderDemoReviews(spot.demoReviews || [])}</div>
+                ${renderReviewGallery(spot)}
+                ${(spot.ratingCount || 0) === 0 ? '<div class="first-review-cta">Be the first to rate/review this spot. You can submit only a written review too.</div>' : ''}
+                <div class="review-form">
+                    <div class="rating-input">
+                        <div class="star-rating" data-spot-id="${spot._id}">
+                            <span data-rating="1">★</span>
+                            <span data-rating="2">★</span>
+                            <span data-rating="3">★</span>
+                            <span data-rating="4">★</span>
+                            <span data-rating="5">★</span>
+                        </div>
+                    </div>
+                    <textarea class="review-input" placeholder="Write your food review..." rows="3"></textarea>
+                    <button class="submit-btn" data-rating-count="${spot.ratingCount || 0}" onclick="submitReview(this, '${spot._id}')">${(spot.ratingCount || 0) === 0 ? 'Be the First to Rate/Review' : 'Submit Review'}</button>
+                </div>
+            `;
+        }
+
+        function setupModalEvents() {
+            if (hasModalListeners) {
+                return;
+            }
+
+            const overlay = document.getElementById('detailsModalOverlay');
+
+            overlay.addEventListener('click', (event) => {
+                if (event.target === overlay) {
+                    closeDetailsModal();
+                }
+            });
+
+            document.addEventListener('keydown', (event) => {
+                if (event.key === 'Escape') {
+                    if (isImageLightboxOpen()) {
+                        closeImageLightbox();
+                        return;
+                    }
+                    closeDetailsModal();
+                }
+            });
+
+            hasModalListeners = true;
+        }
+
+        function setupImageLightboxEvents() {
+            if (hasImageLightboxListeners) {
+                return;
+            }
+
+            const lightboxOverlay = document.getElementById('imageLightboxOverlay');
+            lightboxOverlay.addEventListener('click', (event) => {
+                if (event.target === lightboxOverlay) {
+                    closeImageLightbox();
+                }
+            });
+
+            hasImageLightboxListeners = true;
+        }
+
+        function isImageLightboxOpen() {
+            return document.getElementById('imageLightboxOverlay').classList.contains('open');
+        }
+
+        function openImageLightbox(imageSrc, altText) {
+            if (!imageSrc) {
+                return;
+            }
+
+            const lightboxOverlay = document.getElementById('imageLightboxOverlay');
+            const lightboxImage = document.getElementById('imageLightboxContent');
+
+            lightboxImage.src = imageSrc;
+            lightboxImage.alt = altText || 'Expanded review photo';
+            lightboxOverlay.classList.add('open');
+            lightboxOverlay.setAttribute('aria-hidden', 'false');
+        }
+
+        function closeImageLightbox() {
+            const lightboxOverlay = document.getElementById('imageLightboxOverlay');
+            const lightboxImage = document.getElementById('imageLightboxContent');
+
+            lightboxOverlay.classList.remove('open');
+            lightboxOverlay.setAttribute('aria-hidden', 'true');
+            lightboxImage.src = '';
+        }
+
+        function openDetailsModal(spotId) {
+            const spot = allSpots.find((item) => item._id.toString() === spotId.toString());
+            if (!spot) {
+                return;
+            }
+
+            const content = document.getElementById('detailsModalContent');
+            const overlay = document.getElementById('detailsModalOverlay');
+
+            content.innerHTML = renderDetailsModalContent(spot);
+
+            content.querySelectorAll('.star-rating').forEach((rating) => {
+                const stars = rating.querySelectorAll('span');
+                stars.forEach((star, index) => {
+                    star.addEventListener('click', () => {
+                        const value = index + 1;
+                        stars.forEach((item, position) => {
+                            item.classList.toggle('active', position < value);
+                        });
+                        star.parentElement.dataset.selectedRating = value;
+                    });
+                });
+            });
+
+            content.querySelectorAll('.review-gallery img').forEach((imageElement) => {
+                imageElement.addEventListener('click', () => {
+                    openImageLightbox(imageElement.src, imageElement.alt);
+                });
+            });
+
+            overlay.setAttribute('aria-hidden', 'false');
+            overlay.classList.add('open');
+        }
+
+        function closeDetailsModal() {
+            const overlay = document.getElementById('detailsModalOverlay');
+            overlay.classList.remove('open');
+            overlay.setAttribute('aria-hidden', 'true');
+            closeImageLightbox();
+        }
+
+        function bindAllSpotInteractions(grid) {
+            grid.querySelectorAll('.spot-card.expandable').forEach((card) => {
+                card.addEventListener('click', () => {
+                    openDetailsModal(card.dataset.spotId);
+                });
+
+                card.addEventListener('keydown', (event) => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        openDetailsModal(card.dataset.spotId);
+                    }
+                });
+            });
+        }
+
+        // Display spots in the grid
+        function displaySpots(spots, gridId) {
+            const grid = document.getElementById(gridId);
+
+            if (!spots.length) {
+                grid.innerHTML = '<div class="empty-state">No spots found for this selection.</div>';
+                return;
+            }
+
+            if (gridId === 'suggestionsGrid') {
+                grid.innerHTML = spots.map(renderSuggestionCard).join('');
+                return;
+            }
+
+            grid.innerHTML = spots.map(renderAllSpotCard).join('');
+            bindAllSpotInteractions(grid);
+        }
+
+        // Generate star display
+        function generateStars(rating) {
+            const fullStars = Math.floor(rating);
+            const hasHalfStar = rating % 1 !== 0;
+            let stars = '★'.repeat(fullStars);
+            if (hasHalfStar) stars += '☆';
+            stars += '☆'.repeat(5 - Math.ceil(rating));
+            return stars;
+        }
+
+        function renderDemoReviews(reviews) {
+            if (!reviews.length) {
+                return '<div class="no-reviews">No reviews yet. Be the first one to rate this spot.</div>';
+            }
+
+            return reviews.map(review => `
+                <div class="demo-review">
+                    <div class="demo-review-rating">${typeof review.rating === 'number' ? `${generateStars(Number(review.rating))} ${Number(review.rating).toFixed(1)}/5` : 'Review only (no star rating)'}</div>
+                    <div class="demo-review-comment">${escapeHtml(review.comment || '')}</div>
+                </div>
+            `).join('');
+        }
+
+        function renderReviewGallery(spot) {
+            if (Number(spot.ratingCount || 0) === 0) {
+                return '';
+            }
+
+            const photos = (spot.galleryImages || []).slice(0, 3);
+            if (!photos.length) {
+                return '';
+            }
+
+            return `
+                <div class="review-gallery">
+                    ${photos.map((photoPath, index) => `
+                        <img src="${escapeAttr(photoPath)}" alt="${escapeAttr(spot.name || 'Spot')} extra photo ${index + 1}">
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function escapeHtml(value) {
+            return String(value)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function escapeAttr(value) {
+            return String(value)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        // Submit review
+        async function submitReview(buttonElement, spotId) {
+            const container = buttonElement.closest('.details-modal, .spot-card');
+            const selectedRating = container.querySelector('.star-rating').dataset.selectedRating;
+            const comment = container.querySelector('.review-input').value.trim();
+            const defaultLabel = Number(buttonElement.dataset.ratingCount || 0) === 0
+                ? 'Be the First to Rate/Review'
+                : 'Submit Review';
+
+            if (!selectedRating && !comment) {
+                alert('Please add at least a rating or a review comment');
+                return;
+            }
+
+            const submitBtn = buttonElement;
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Submitting...';
+
+            try {
+                const response = await fetch('http://localhost:3000/api/reviews', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        spotId,
+                        rating: selectedRating ? parseInt(selectedRating, 10) : null,
+                        comment
+                    })
+                });
+
+                if (response.ok) {
+                    alert('Review submitted successfully!');
+                    container.querySelector('.review-input').value = '';
+                    container.querySelectorAll('.star-rating span').forEach(s => s.classList.remove('active'));
+                    delete container.querySelector('.star-rating').dataset.selectedRating;
+                    closeDetailsModal();
+                    loadSpots();
+                } else {
+                    throw new Error('Failed to submit review');
+                }
+            } catch (error) {
+                console.error('Error submitting review:', error);
+                if (isOfflineDemoMode) {
+                    alert('Server is offline in demo mode. Start backend to submit a review.');
+                } else {
+                    alert('Failed to submit review. Please try again.');
+                }
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = defaultLabel;
+            }
+        }
+
+        // Search + suggestions controls
+        function searchSpots() {
+            renderAllListedSpots();
+            applySmartSuggestions();
+        }
+
+        document.getElementById('searchInput').addEventListener('input', searchSpots);
+        document.getElementById('filterBy').addEventListener('change', applySmartSuggestions);
+
+        // Load spots when page loads
+        loadSpots();
+    </script>
+</body>
+</html>
